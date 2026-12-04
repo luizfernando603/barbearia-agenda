@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Barbearia – Agende seu horário</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
+<style>
+:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#1c1712;--mute:#7a6f63;--line:#e4dacb;--gold:#b8863b;--goldink:#fff;--busy:#e9e0d3;--ok:#2f8f5b;--bad:#b3392f}
+@media (prefers-color-scheme:dark){:root{--bg:#14110e;--card:#1e1a15;--ink:#f3ece1;--mute:#a09384;--line:#3a3229;--gold:#d4a24c;--goldink:#14110e;--busy:#2a241d;--ok:#4cc486;--bad:#ef7a6f}}
+html{scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px}
+header.hero{padding:56px 0 36px;text-align:center;border-bottom:1px solid var(--line)}
+.logo{font-size:44px}
+.hero h1{font-size:clamp(30px,6vw,48px);margin:6px 0}
+.hero p{color:var(--mute);margin:0 auto 22px;max-width:460px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--gold);color:var(--goldink)}
+.btn.sm{padding:6px 14px;font-size:14px}
+.btn.del{border-color:var(--bad);color:var(--bad)}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:26px;margin-bottom:4px}
+.sub{color:var(--mute);margin:0 0 18px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.svc{cursor:pointer;text-align:left;font:inherit;color:inherit}
+.svc b{display:block;font-size:17px}
+.svc span{color:var(--mute);font-size:14px}
+.svc .pr{display:block;color:var(--gold);font-weight:700;margin-top:6px;font-size:18px}
+.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.day{flex:0 0 auto;min-width:64px;padding:10px 8px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;color:inherit}
+.day small{display:block;color:var(--mute);text-transform:uppercase;font-size:11px}
+.day b{font-size:20px}
+.day[disabled]{opacity:.4;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:14px}
+.slot{padding:10px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.slot.busy{background:var(--busy);color:var(--mute);text-decoration:line-through;cursor:not-allowed}
+.slot.sel{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.form{display:grid;gap:10px;margin-top:16px}
+input{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.msg{padding:12px 14px;border-radius:10px;margin-top:12px;background:var(--busy)}
+.msg.ok{border-left:4px solid var(--ok)}.msg.err{border-left:4px solid var(--bad)}
+.code{font:700 28px/1.2 ui-monospace,Menlo,monospace;letter-spacing:4px;color:var(--gold)}
+.live{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-bottom:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:p 1.6s infinite}
+.dot.off{background:var(--mute);animation:none}
+@keyframes p{50%{opacity:.25}}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+.row .t{font-weight:700;min-width:100px;font-variant-numeric:tabular-nums}
+.row .n{flex:1}.row .n small{color:var(--mute);display:block}
+.inline{display:flex;gap:8px;margin-top:10px}
+.hours{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;max-width:320px}
+.hours span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.warn{background:var(--busy);border-left:4px solid var(--gold);padding:10px 14px;border-radius:10px;margin:14px 0 0;font-size:14px}
+footer{padding:28px 0 40px;text-align:center;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="logo">✂️</div>
+  <h1 id="shop"></h1>
+  <p>Corte, barba e estilo. Escolha o serviço, veja os horários livres em tempo real e agende em segundos.</p>
+  <div class="btns">
+    <a class="btn pri" id="wa" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a class="btn" id="ig" target="_blank" rel="noopener">📸 Instagram</a>
+    <a class="btn" href="#agenda">Agendar</a>
+  </div>
+</div></header>
+
+<main class="wrap">
+<section id="agenda">
+  <h2>1. Escolha o serviço</h2>
+  <p class="sub">Toque em uma opção.</p>
+  <div class="grid" id="svcs"></div>
+</section>
+
+<section>
+  <h2>2. Escolha o dia e o horário</h2>
+  <p class="sub">Horários riscados já estão reservados.</p>
+  <div class="days" id="days"></div>
+  <div class="slots" id="slots"></div>
+  <div class="card form" id="formBox" hidden>
+    <b id="resume"></b>
+    <input id="nome" placeholder="Seu nome" autocomplete="given-name" maxlength="40">
+    <input id="fone" placeholder="Seu WhatsApp (com DDD)" inputmode="tel" autocomplete="tel" maxlength="20">
+    <button class="btn pri" id="confirm">Confirmar agendamento</button>
+  </div>
+  <div id="feedback"></div>
+</section>
+
+<section>
+  <h2>Reservados em <span id="liveDay"></span></h2>
+  <div class="live"><span class="dot off" id="dot"></span><span id="liveTxt">Conectando…</span></div>
+  <div class="card" id="list"></div>
+  <div class="warn" id="localWarn" hidden>⚠️ Modo de teste: o Firebase ainda não foi configurado, então as reservas ficam salvas só neste navegador.</div>
+</section>
+
+<section id="cancelar">
+  <h2>Cancelar agendamento</h2>
+  <p class="sub">Seus agendamentos neste aparelho aparecem abaixo. Em outro aparelho, use o código que você recebeu ao reservar.</p>
+  <div class="card" id="mine"></div>
+  <div class="inline">
+    <input id="codeIn" placeholder="Código de 6 dígitos" inputmode="numeric" maxlength="6">
+    <button class="btn" id="codeBtn">Cancelar</button>
+  </div>
+  <div id="cancelMsg"></div>
+</section>
+
+<section style="border:0">
+  <h2>Horário de funcionamento</h2>
+  <p class="sub"></p>
+  <div class="hours" id="hours"></div>
+</section>
+</main>
+<footer><div class="wrap"><span id="foot"></span></div></footer>
+
+<!-- Firebase (só é usado se você preencher FIREBASE abaixo) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== CONFIGURE AQUI ===== */
+const CFG={
+  nome:"Barbearia do Zé",
+  whatsapp:"5527999999999",          // país + DDD + número, só dígitos
+  instagram:"seubarbeiro",           // @ do Instagram, sem o @
+  endereco:"Rua Exemplo, 123 – São Mateus/ES",
+  passo:30,                          // minutos por bloco
+  dias:14,                           // quantos dias à frente
+  servicos:[
+    {id:"corte",nome:"Corte",min:30,preco:40},
+    {id:"barba",nome:"Barba",min:30,preco:30},
+    {id:"combo",nome:"Corte + Barba",min:60,preco:65},
+    {id:"sobr",nome:"Sobrancelha",min:30,preco:15}
+  ],
+  // [abre, fecha] em horas; null = fechado. 0=Dom ... 6=Sáb
+  horario:{0:null,1:[9,19],2:[9,19],3:[9,19],4:[9,19],5:[9,19],6:[9,17]}
+};
+// Cole aqui os dados do seu projeto Firebase (veja o passo a passo). Vazio = modo de teste local.
+const FIREBASE={apiKey:"",authDomain:"",projectId:"",appId:""};
+/* ========================== */
+
+const $=s=>document.querySelector(s);
+const DN=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hm=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const brl=n=>"R$ "+n.toFixed(2).replace(".",",");
+const dm=k=>k.slice(8)+"/"+k.slice(5,7);
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function ls(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch(_){return def}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}}
+
+/* ---- camada de dados: Firebase ou modo local ---- */
+const useFB=!!(FIREBASE.apiKey&&FIREBASE.projectId&&window.firebase);
+let store;
+if(useFB){
+  firebase.initializeApp(FIREBASE);
+  const col=firebase.firestore().collection("bookings");
+  store={
+    listen(cb,err){return col.onSnapshot(s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),err)},
+    add(id,data){const r=col.doc(id);return firebase.firestore().runTransaction(async t=>{if((await t.get(r)).exists)throw new Error("taken");t.set(r,data)})},
+    remove(id){return col.doc(id).delete()}
+  };
+}else{
+  $("#localWarn").hidden=false;
+  const K="barb_bookings",all=()=>ls(K,[]);let cb=()=>{};
+  window.addEventListener("storage",()=>cb(all()));
+  store={
+    listen(c){cb=c;setTimeout(()=>c(all()),0);return()=>{}},
+    add(id,d){const a=all();if(a.some(x=>x.id===id))return Promise.reject(new Error("taken"));a.push({id,...d});lsSet(K,a);cb(a);return Promise.resolve()},
+    remove(id){const a=all().filter(x=>x.id!==id);lsSet(K,a);cb(a);return Promise.resolve()}
+  };
+}
+
+let svc=CFG.servicos[0],day=null,slot=null,bookings=[];
+const today=new Date();today.setHours(0,0,0,0);
+const dates=Array.from({length:CFG.dias},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()+i);return d});
+day=dates.find(d=>CFG.horario[d.getDay()])||dates[0];
+
+$("#shop").textContent=CFG.nome;document.title=CFG.nome+" – Agende seu horário";
+$("#foot").textContent="© "+CFG.nome+" · "+CFG.endereco;
+$("#wa").href="https://wa.me/"+CFG.whatsapp+"?text="+encodeURIComponent("Olá! Gostaria de agendar um horário.");
+$("#ig").href="https://instagram.com/"+CFG.instagram;
+$("#ig").textContent="📸 @"+CFG.instagram;
+$("#hours").innerHTML=[1,2,3,4,5,6,0].map(i=>{const h=CFG.horario[i];return`<span>${DN[i]}</span><span>${h?h[0]+"h – "+h[1]+"h":"Fechado"}</span>`}).join("");
+
+function busyMap(k){const s=new Set();bookings.filter(b=>b.date===k).forEach(b=>{for(let t=b.start;t<b.start+b.dur;t+=CFG.passo)s.add(t)});return s}
+function free(k,t,dur){const h=CFG.horario[new Date(k+"T00:00").getDay()];if(!h||t+dur>h[1]*60)return false;
+  const b=busyMap(k);for(let x=t;x<t+dur;x+=CFG.passo)if(b.has(x))return false;
+  if(k===key(new Date())){const n=new Date();if(t<=n.getHours()*60+n.getMinutes())return false}return true}
+
+function renderSvcs(){$("#svcs").innerHTML=CFG.servicos.map(s=>`<button class="card svc ${s.id===svc.id?"sel":""}" data-id="${s.id}"><b>${esc(s.nome)}</b><span>${s.min} min</span><span class="pr">${brl(s.preco)}</span></button>`).join("")}
+function renderDays(){$("#days").innerHTML=dates.map((d,i)=>{const closed=!CFG.horario[d.getDay()];return`<button class="day ${key(d)===key(day)?"sel":""}" data-i="${i}" ${closed?"disabled":""}><small>${i===0?"Hoje":DN[d.getDay()].slice(0,3)}</small><b>${d.getDate()}</b><small>${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getFullYear()).slice(2)}</small></button>`}).join("")}
+function renderSlots(){const h=CFG.horario[day.getDay()],k=key(day);let out="";
+  if(slot!==null&&!free(k,slot,svc.min))slot=null;
+  for(let t=h[0]*60;t<h[1]*60;t+=CFG.passo){const ok=free(k,t,svc.min);out+=`<button class="slot ${ok?"":"busy"} ${slot===t?"sel":""}" data-t="${t}" ${ok?"":"disabled"}>${hm(t)}</button>`}
+  $("#slots").innerHTML=out;
+  $("#formBox").hidden=slot===null;
+  if(slot!==null)$("#resume").textContent=`${svc.nome} · ${DN[day.getDay()]}, ${dm(k)} às ${hm(slot)} · ${brl(svc.preco)}`}
+function renderList(){const k=key(day);
+  $("#liveDay").textContent=(k===key(new Date())?"hoje":DN[day.getDay()]+" "+dm(k));
+  const l=bookings.filter(b=>b.date===k).sort((a,b)=>a.start-b.start);
+  $("#list").innerHTML=l.length?l.map(b=>`<div class="row"><span class="t">${hm(b.start)}–${hm(b.start+b.dur)}</span><span class="n">${esc(b.nome)}<small>${esc(b.servico)}</small></span></div>`).join(""):`<span style="color:var(--mute)">Nenhuma reserva neste dia ainda. Seja o primeiro! 🙂</span>`}
+function renderMine(){
+  const mine=ls("barb_mine",[]).filter(id=>bookings.some(b=>b.id===id));
+  lsSet("barb_mine",bookings.length?mine:ls("barb_mine",[]));
+  const l=mine.map(id=>bookings.find(b=>b.id===id)).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  $("#mine").innerHTML=l.length?l.map(b=>`<div class="row"><span class="t">${dm(b.date)} · ${hm(b.start)}</span><span class="n">${esc(b.servico)}<small>${esc(b.nome)}</small></span><button class="btn sm del" data-cancel="${esc(b.id)}">Cancelar</button></div>`).join(""):`<span style="color:var(--mute)">Nenhum agendamento neste aparelho.</span>`}
+function renderAll(){renderSvcs();renderDays();renderSlots();renderList();renderMine()}
+function feedback(m,c,html){$("#feedback").innerHTML=`<div class="msg ${c||""}">${html||esc(m)}</div>`}
+
+async function cancelBooking(b){
+  if(!confirm(`Cancelar ${b.servico} em ${dm(b.date)} às ${hm(b.start)}?`))return false;
+  try{await store.remove(b.id);lsSet("barb_mine",ls("barb_mine",[]).filter(i=>i!==b.id));
+    $("#cancelMsg").innerHTML=`<div class="msg ok">Agendamento cancelado ✅ O horário foi liberado.</div>`;return true}
+  catch(_){$("#cancelMsg").innerHTML=`<div class="msg err">Não foi possível cancelar agora. Tente de novo ou chame no WhatsApp.</div>`;return false}
+}
+
+document.addEventListener("click",async e=>{
+  const s=e.target.closest(".svc");if(s){svc=CFG.servicos.find(x=>x.id===s.dataset.id);slot=null;renderAll();return}
+  const d=e.target.closest(".day");if(d&&!d.disabled){day=dates[+d.dataset.i];slot=null;renderAll();return}
+  const t=e.target.closest(".slot");if(t&&!t.disabled){slot=+t.dataset.t;renderSlots();return}
+  const c=e.target.closest("[data-cancel]");if(c){const b=bookings.find(x=>x.id===c.dataset.cancel);if(b)await cancelBooking(b)}
+});
+
+$("#codeBtn").addEventListener("click",async()=>{
+  const code=$("#codeIn").value.replace(/\D/g,"");
+  if(code.length!==6){$("#cancelMsg").innerHTML=`<div class="msg err">Digite o código de 6 dígitos.</div>`;return}
+  for(const b of bookings){if(b.ch&&await sha(code+b.id)===b.ch){if(await cancelBooking(b))$("#codeIn").value="";return}}
+  $("#cancelMsg").innerHTML=`<div class="msg err">Código não encontrado.</div>`;
+});
+
+$("#confirm").addEventListener("click",async()=>{
+  const nome=$("#nome").value.trim(),fone=$("#fone").value.replace(/\D/g,"");
+  if(nome.length<2)return feedback("Informe seu nome.","err");
+  if(fone.length<10)return feedback("Informe um WhatsApp válido com DDD.","err");
+  const k=key(day);
+  if(!free(k,slot,svc.min)){renderSlots();return feedback("Esse horário acabou de ser reservado. Escolha outro.","err")}
+  const first=nome.split(/\s+/)[0],id=k+"_"+slot;
+  const code=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+  const b={date:k,start:slot,dur:svc.min,nome:first,servico:svc.nome,criado:Date.now(),ch:await sha(code+id)};
+  const msg=`Olá! Agendei pelo site: ${svc.nome}, ${dm(k)} às ${hm(slot)}. Nome: ${nome}. Tel: ${fone}.`;
+  const link=`<a class="btn pri sm" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(msg)}">💬 Avisar no WhatsApp</a>`;
+  try{
+    await store.add(id,b);
+    lsSet("barb_mine",[...ls("barb_mine",[]),id]);
+    feedback("","ok",`<b>Horário reservado, ${esc(first)}! ✅</b><br>${esc(svc.nome)} · ${dm(k)} às ${hm(slot)}<br><br>Seu código para cancelar:<div class="code">${code}</div><small>Anote ou tire print. Também dá para cancelar na seção “Cancelar agendamento”.</small><br><br>${link}`);
+    slot=null;$("#nome").value="";$("#fone").value="";
+  }catch(err){
+    feedback("","err",err.message==="taken"?"Esse horário acabou de ser reservado. Escolha outro.":`<b>Não consegui registrar agora.</b><br>Envie o pedido pelo WhatsApp:<br><br>${link}`);
+  }
+});
+
+const timer=setTimeout(()=>{$("#liveTxt").textContent="Sem resposta da agenda ao vivo…"},10000);
+store.listen(list=>{
+  clearTimeout(timer);bookings=list;
+  $("#dot").classList.remove("off");
+  $("#liveTxt").textContent=useFB?"Ao vivo · atualiza automaticamente":"Modo de teste (somente este navegador)";
+  renderAll();
+},()=>{clearTimeout(timer);$("#liveTxt").textContent="Não foi possível ler a agenda agora."});
+renderAll();
+</script>
+</body>
+</html>
